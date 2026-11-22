@@ -11,8 +11,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import com.noname.forum.dto.user.UserDetailsResponse;
 import com.noname.forum.dto.user.UserRequestUpdate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 
 import jakarta.validation.Valid;
 
@@ -20,16 +21,22 @@ import jakarta.validation.Valid;
 public interface  UserApi {
     
     @GetMapping
-    public ResponseEntity<List<UserResponse>> getAll();
+    public ResponseEntity<List<UserSummeryResponse>> getAll();
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> get(@PathVariable Long id);
+    public ResponseEntity<UserSummeryResponse> getUserSummary(@PathVariable Long id);
+
+    @GetMapping("/profile")
+    public ResponseEntity<UserDetailsResponse> getUserProfile (@AuthenticationPrincipal long requesterId);
 
     @PutMapping
-    public ResponseEntity<UserResponse> update(@AuthenticationPrincipal Long userId, @RequestBody @Valid  UserRequestUpdate updateDTO);
+    public ResponseEntity<UserSummeryResponse> update(@AuthenticationPrincipal Long userId, @RequestBody @Valid  UserRequestUpdate updateDTO);
 
     @DeleteMapping
     public ResponseEntity<?> remove(@AuthenticationPrincipal Long userId);
+
+    @GetMapping("/admin/{id}")
+    public ResponseEntity<UserDetailsResponse> getAdmin(@PathVariable Long userId);
 
     @DeleteMapping("/admin/{id}")
     public ResponseEntity<?> removeAdmin(@PathVariable Long userId);

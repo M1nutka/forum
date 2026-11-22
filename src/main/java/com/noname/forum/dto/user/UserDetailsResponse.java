@@ -6,7 +6,7 @@ import java.util.Set;
 import com.noname.forum.entity.User;
 import com.noname.forum.entity.UserRole;
 
-public record UserResponse(
+public record UserDetailsResponse(
     Long id,
     String username,
     String email,
@@ -18,8 +18,8 @@ public record UserResponse(
     String description,
     Set<UserRole> userRole
 ) {
-    public static UserResponse from(User user) {
-        return new UserResponse(
+    public static UserDetailsResponse from(User user) {
+        return new UserDetailsResponse(            
             user.getId(),
             user.getUsername(),
             user.getEmail(),
@@ -33,11 +33,11 @@ public record UserResponse(
         );
     }
 
-    public UserResponse{
+    public UserDetailsResponse{
         userRole = userRole == null ? Set.of() : Set.copyOf(userRole);
     }
 
-    public UserResponse withRoles (Set<UserRole>role){
-        return new UserResponse(id, username, email, name, lastname, bornIs, phone, isActive, description, role);
+    public UserDetailsResponse withRoles (Set<UserRole>role){
+        return new UserDetailsResponse(id, username, email, name, lastname, bornIs, phone, isActive, description, role);
     }
 } 

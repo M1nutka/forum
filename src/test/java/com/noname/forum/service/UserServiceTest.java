@@ -20,7 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.noname.forum.dto.user.UserRequestUpdate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.entity.User;
 import com.noname.forum.exception.UserNotFoundException;
 import com.noname.forum.repository.UserRepository;
@@ -43,7 +43,7 @@ public class UserServiceTest {
 
         when(userRepository.findAll()).thenReturn(users);
 
-        List<UserResponse> result = userService.getAll();
+        List<UserSummeryResponse> result = userService.getAll();
         assertNotNull(result);
         assertEquals(2, result.size());
         assertEquals(1L, result.get(0).id());
@@ -58,27 +58,27 @@ public class UserServiceTest {
     void getUserTest() throws Exception {
         User user = UserFixture.defaultUser();
             
-        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.findSummeryById(user.getId())).thenReturn(Optional.of(user));
 
-        UserResponse result = userService.get(user.getId());
+        UserSummeryResponse result = userService.getUserSummary(user.getId());
         assertNotNull(result);
         assertEquals(1L, result.id());
         assertEquals("NiAl", result.username());
 
-        verify(userRepository, times(1)).findById(user.getId());
+        verify(userRepository, times(1)).findSummeryById(user.getId());
     }
 
     @Test 
     void whenUserIdDoesNotExistTest() throws Exception {
         User user = UserFixture.defaultUser();
             
-        when(userRepository.findById(user.getId())).thenReturn(Optional.empty());
+        when(userRepository.findSummeryById(user.getId())).thenReturn(Optional.empty());
         assertThrows(
             UserNotFoundException.class,
-            () -> userService.get(user.getId())
+            () -> userService.getUserSummary(user.getId())
         );
 
-        verify(userRepository, times(1)).findById(user.getId());
+        verify(userRepository, times(1)).findSummeryById(user.getId());
         verifyNoMoreInteractions(userRepository);
     }
 
@@ -88,9 +88,9 @@ public class UserServiceTest {
         User user = UserFixture.defaultUser();
         UserRequestUpdate updateDTO = UserRequestUpdateFixture.defaultRequestUpdate();
 
-        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.findSummeryById(user.getId())).thenReturn(Optional.of(user));
     
-        UserResponse result = userService.update(user.getId(), updateDTO);
+        UserSummeryResponse result = userService.update(user.getId(), updateDTO);
         assertNotNull(result);
         assertEquals(1L, result.id());
         assertEquals("Nill", result.name());
@@ -103,7 +103,7 @@ public class UserServiceTest {
         User user = UserFixture.defaultUser();
         UserRequestUpdate updateDTO = UserRequestUpdateFixture.defaultRequestUpdate();
 
-        when(userRepository.findById(user.getId())).thenReturn(Optional.empty());
+        when(userRepository.findSummeryById(user.getId())).thenReturn(Optional.empty());
     
         assertThrows(
             UserNotFoundException.class,

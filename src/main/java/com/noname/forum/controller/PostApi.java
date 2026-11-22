@@ -26,6 +26,9 @@ public interface PostApi {
     @GetMapping("/{id}")
     public ResponseEntity<PostResponse> get(@PathVariable Long id);
 
+    @GetMapping("user/{id}")
+    public ResponseEntity<List<PostResponse>> getUser(@PathVariable Long id);
+
     @PostMapping()
     public ResponseEntity<PostResponse> create(@RequestBody @Valid  PostRequest request, @AuthenticationPrincipal Long id);
 

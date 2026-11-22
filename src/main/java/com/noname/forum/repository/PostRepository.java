@@ -64,6 +64,11 @@ public class PostRepository {
         }
     }
 
+    public List<Post> findUserPosts(Long id){
+        List<Post> posts = jdbcTemplate.query(SELECT_ALL + " WHERE user_id = ?", postRowMapper, id);
+        return posts;
+    }
+
     public Post createPost(Post post){
         Long id = jdbcTemplate.queryForObject(
             CREATE,

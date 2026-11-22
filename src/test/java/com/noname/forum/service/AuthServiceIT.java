@@ -14,7 +14,7 @@ import com.noname.forum.db.AbstractPostgresIT;
 import com.noname.forum.dto.jwt.JwtRequest;
 import com.noname.forum.dto.jwt.JwtResponse;
 import com.noname.forum.dto.user.UserRequestCreate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.exception.UncorrectPasswordException;
 import com.noname.forum.exception.UnvalidTokenException;
 import com.noname.forum.exception.UserNotFoundException;
@@ -38,7 +38,7 @@ public class AuthServiceIT extends AbstractPostgresIT{
     void registerIT() throws Exception{
         UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
 
-        UserResponse userResponse = authService.register(userRequestCreate);
+        UserSummeryResponse userResponse = authService.register(userRequestCreate);
         assertNotNull(userResponse);
         assertEquals(userResponse.id(), userResponse.id());
         assertEquals(userRequestCreate.username(), userResponse.username());
@@ -112,7 +112,7 @@ public class AuthServiceIT extends AbstractPostgresIT{
     @Test
     void UserDeletedAccessTokenIT() throws Exception{
         UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
-        UserResponse userResponse = authService.register(userRequestCreate);
+        UserSummeryResponse userResponse = authService.register(userRequestCreate);
         JwtRequest jwtRequest = JwtRequestFixture.defultJwtRequest();
         JwtResponse jwtResponse = authService.login(jwtRequest);
 
@@ -158,7 +158,7 @@ public class AuthServiceIT extends AbstractPostgresIT{
     @Test
     void UserDeletedRefreshTokenIT() throws Exception{
         UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
-        UserResponse userResponse = authService.register(userRequestCreate);
+        UserSummeryResponse userResponse = authService.register(userRequestCreate);
         JwtRequest jwtRequest = JwtRequestFixture.defultJwtRequest();
         JwtResponse jwtResponse = authService.login(jwtRequest);
 

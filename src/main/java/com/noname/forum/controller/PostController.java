@@ -36,7 +36,6 @@ public class PostController implements PostApi{
     private final PostService postService;
 
     @Override
-    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public ResponseEntity<List<PostResponse>> getAll() {
         log.info("Get all posts");
@@ -44,11 +43,17 @@ public class PostController implements PostApi{
     }
 
     @Override
-    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public ResponseEntity<PostResponse> get(@PathVariable Long id) {
         log.info("Get post id = " + id);
         return ResponseEntity.status(HttpStatus.OK).body(postService.get(id));
+    }
+
+    @Override
+    @GetMapping("user/{id}")
+    public ResponseEntity<List<PostResponse>> getUser(Long id) {
+        log.info("Get post userId = " + id);
+        return ResponseEntity.status(HttpStatus.OK).body(postService.getUser(id));
     }
 
     @Override

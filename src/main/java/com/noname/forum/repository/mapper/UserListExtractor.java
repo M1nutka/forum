@@ -23,7 +23,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class UserListExtractor implements ResultSetExtractor<List<User>>{
     
-    private final UserRowMapper userRowMapper;
+    private final UserSummaryMapper userRowMapper;
 
     @Override
     public List<User> extractData(ResultSet rs) throws SQLException, DataAccessException {

@@ -18,7 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import com.noname.forum.db.AbstractPostgresIT;
 import com.noname.forum.dto.user.UserRequestCreate;
 import com.noname.forum.dto.user.UserRequestUpdate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.entity.User;
 import com.noname.forum.exception.UserNotFoundException;
 import com.noname.forum.fixture.UserRequestCreateFixture;
@@ -44,10 +44,10 @@ public class UserServiceIT extends AbstractPostgresIT{
     void getAllUserIT() throws Exception {
         UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
         UserRequestCreate userRequestCreate2 = UserRequestCreateFixture.defaultRequestCreate2();
-        UserResponse userResponse = authService.register(userRequestCreate);
-        UserResponse userResponse2 = authService.register(userRequestCreate2);
+        UserSummeryResponse userResponse = authService.register(userRequestCreate);
+        UserSummeryResponse userResponse2 = authService.register(userRequestCreate2);
 
-        List<UserResponse> result = userService.getAll();
+        List<UserSummeryResponse> result = userService.getAll();
         assertNotNull(result);
         assertEquals(2, result.size());
         assertEquals(userResponse.id(), result.get(0).id());
@@ -59,9 +59,9 @@ public class UserServiceIT extends AbstractPostgresIT{
     @Test 
     void getUserIT() throws Exception {
         UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
-        UserResponse userResponse = authService.register(userRequestCreate);
+        UserSummeryResponse userResponse = authService.register(userRequestCreate);
 
-        UserResponse result = userService.get(userResponse.id());
+        UserSummeryResponse result = userService.getUserSummary(userResponse.id());
         assertNotNull(result);
         assertEquals(userResponse.id(), result.id());
         assertEquals(userRequestCreate.username(), result.username());
@@ -71,7 +71,7 @@ public class UserServiceIT extends AbstractPostgresIT{
     void getUserNotFoundIT() throws Exception {
         UserNotFoundException exception = assertThrows(
             UserNotFoundException.class, 
-            () -> userService.get(1L)
+            () -> userService.getUserSummary(1L)
         );
 
         assert(exception.getMessage()).contains(String.valueOf(1L));
@@ -80,15 +80,15 @@ public class UserServiceIT extends AbstractPostgresIT{
     @Test 
     void updateUserIT() throws Exception{
         UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
-        UserResponse userResponse = authService.register(userRequestCreate);
+        UserSummeryResponse userResponse = authService.register(userRequestCreate);
 
         UserRequestUpdate userRequestUpdate = UserRequestUpdateFixture.defaultRequestUpdate();
-        UserResponse result = userService.update(userResponse.id(), userRequestUpdate);
+        UserSummeryResponse result = userService.update(userResponse.id(), userRequestUpdate);
         assertNotNull(result);
         assertEquals(userResponse.id(), result.id());
         assertEquals(userRequestUpdate.name(), result.name());
 
-        UserResponse userUpdated = userService.get(userResponse.id());
+        UserSummeryResponse userUpdated = userService.getUserSummary(userResponse.id());
 
         assertNotNull(userUpdated);
         assertEquals(userResponse.id(), userUpdated.id());
@@ -108,13 +108,13 @@ public class UserServiceIT extends AbstractPostgresIT{
 
     @Test 
     void deleteUserIT() throws Exception{
-        UserResponse userResponse = authService.register(UserRequestCreateFixture.defaultRequestCreate());
+        UserSummeryResponse userResponse = authService.register(UserRequestCreateFixture.defaultRequestCreate());
         
         userService.delete(userResponse.id());
 
         UserNotFoundException exception = assertThrows(
             UserNotFoundException.class, 
-            () -> userService.get(userResponse.id())
+            () -> userService.getUserSummary(userResponse.id())
         );
 
         assert(exception.getMessage()).contains(String.valueOf(userResponse.id()));
@@ -123,7 +123,7 @@ public class UserServiceIT extends AbstractPostgresIT{
     @Test 
     void getByUsernameIT() throws Exception{
         UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
-        UserResponse userResponse = authService.register(userRequestCreate);
+        UserSummeryResponse userResponse = authService.register(userRequestCreate);
 
         Optional<User> user = userService.getByUsername(userResponse.username());
         assertTrue(!user.isEmpty());

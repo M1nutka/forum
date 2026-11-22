@@ -23,13 +23,15 @@ import com.noname.forum.dto.post.PostRequest;
 import com.noname.forum.dto.post.PostResponse;
 import com.noname.forum.dto.user.UserCredentials;
 import com.noname.forum.dto.user.UserRequestCreate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
+import com.noname.forum.entity.User;
 import com.noname.forum.repository.UserRepository;
 import com.noname.forum.security.provider.JwtProvider;
 import com.noname.forum.service.AuthService;
 import com.noname.forum.service.PostService;
 import com.noname.forum.db.AbstractPostgresIT;
 import com.noname.forum.fixture.PostRequestFixture;
+import com.noname.forum.fixture.UserFixture;
 import com.noname.forum.fixture.UserRequestCreateFixture;
 
 @SpringBootTest 
@@ -46,7 +48,7 @@ public class PostControllerIT extends AbstractPostgresIT{
     private ObjectMapper objectMapper;
 
     private String accessToken;
-    private UserResponse userResponse;
+    private UserSummeryResponse userResponse;
     
     @BeforeEach 
     void clean(){
@@ -96,6 +98,27 @@ public class PostControllerIT extends AbstractPostgresIT{
             .andExpect(jsonPath("$.title").value("My first post!"))
             .andExpect(jsonPath("$.description").value("Tu tu ru"))
             .andExpect(jsonPath("$.author.username").value("ogurchikRick"));
+    }
+
+    @Test 
+    void getAllUserIT() throws Exception{
+        PostRequest postRequest = PostRequestFixture.defaultPost();
+        PostRequest postRequest2 = PostRequestFixture.defaultPost2();
+        User user = userRepository.create(UserFixture.defaultUser());
+        postService.create(postRequest, userResponse.id());
+        postService.create(postRequest2, userResponse.id());
+        postService.create(postRequest2, user.getId());
+
+        mockMvc.perform(get("/posts/user/" + userResponse.id())
+                .header("Authorization", "Bearer " + accessToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].title").value("My first post!"))
+            .andExpect(jsonPath("$[0].description").value("Tu tu ru"))
+            .andExpect(jsonPath("$[0].author.username").value("ogurchikRick"))
+            .andExpect(jsonPath("$[1].title").value("My second post!"))
+            .andExpect(jsonPath("$[1].description").value("Lorem orem impale"))
+            .andExpect(jsonPath("$[1].author.username").value("ogurchikRick"))
+            .andExpect(jsonPath("$").isArray());
     }
 
     @Test

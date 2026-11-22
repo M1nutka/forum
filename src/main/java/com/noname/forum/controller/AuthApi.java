@@ -9,7 +9,7 @@ import com.noname.forum.dto.jwt.JwtRequest;
 import com.noname.forum.dto.jwt.JwtResponse;
 import com.noname.forum.dto.jwt.RefreshJwtRequest;
 import com.noname.forum.dto.user.UserRequestCreate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 
 import jakarta.validation.Valid;
 
@@ -17,7 +17,7 @@ import jakarta.validation.Valid;
 public interface  AuthApi {
     
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@RequestBody @Valid  UserRequestCreate userCreateDTO);
+    public ResponseEntity<UserSummeryResponse> register(@RequestBody @Valid  UserRequestCreate userCreateDTO);
 
     @PostMapping("/login")
     public ResponseEntity<JwtResponse> login(@RequestBody JwtRequest authRequest);

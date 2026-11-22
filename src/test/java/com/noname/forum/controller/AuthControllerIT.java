@@ -20,7 +20,7 @@ import com.noname.forum.dto.jwt.JwtRequest;
 import com.noname.forum.dto.jwt.JwtResponse;
 import com.noname.forum.dto.jwt.RefreshJwtRequest;
 import com.noname.forum.dto.user.UserRequestCreate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.fixture.JwtRequestFixture;
 import com.noname.forum.fixture.UserRequestCreateFixture;
 import com.noname.forum.repository.UserRepository;
@@ -40,7 +40,7 @@ public class AuthControllerIT extends AbstractPostgresIT{
     private ObjectMapper objectMapper;
 
     private RefreshJwtRequest refreshJwtRequest;
-    private UserResponse user;
+    private UserSummeryResponse user;
     
     @BeforeEach 
     void clean(){

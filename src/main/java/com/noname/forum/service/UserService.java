@@ -6,8 +6,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.noname.forum.dto.user.UserDetailsResponse;
 import com.noname.forum.dto.user.UserRequestUpdate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.entity.User;
 import com.noname.forum.exception.UserNotFoundException;
 import com.noname.forum.repository.UserRepository;
@@ -20,22 +21,28 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    public List<UserResponse> getAll(){
+    public List<UserSummeryResponse> getAll(){
         
         return userRepository.findAll().stream()
-            .map(UserResponse::from)
+            .map(UserSummeryResponse::from)
             .toList();
     }
 
-    public UserResponse get(Long id){
-        return userRepository.findById(id)
-            .map(UserResponse::from)
+    public UserSummeryResponse getUserSummary(Long id){
+        return userRepository.findSummeryById(id)
+            .map(UserSummeryResponse::from)
+            .orElseThrow(() -> new UserNotFoundException(id));
+    }
+
+    public UserDetailsResponse getUserDetails(Long id){
+        return userRepository.findDetailsById(id)
+            .map(UserDetailsResponse::from)
             .orElseThrow(() -> new UserNotFoundException(id));
     }
 
     @Transactional 
-    public UserResponse update(Long id, UserRequestUpdate updateRequest){
-        Optional<User> userFound = userRepository.findById(id);
+    public UserSummeryResponse update(Long id, UserRequestUpdate updateRequest){
+        Optional<User> userFound = userRepository.findSummeryById(id);
         if (userFound.isEmpty()){
             throw new  UserNotFoundException(id);
         }
@@ -49,7 +56,7 @@ public class UserService {
         user.setDescription(updateRequest.description());
 
         userRepository.update(user);
-        return UserResponse.from(user);
+        return UserSummeryResponse.from(user);
     }
 
     public void delete(Long userId){

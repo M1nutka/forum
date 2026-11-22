@@ -16,7 +16,7 @@ import org.springframework.test.context.ActiveProfiles;
 import com.noname.forum.db.AbstractPostgresIT;
 import com.noname.forum.dto.post.PostRequest;
 import com.noname.forum.dto.post.PostResponse;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.exception.PostNotFoundException;
 import com.noname.forum.fixture.PostRequestFixture;
 import com.noname.forum.fixture.UserFixture;
@@ -34,8 +34,8 @@ public class PostServiceIT extends AbstractPostgresIT{
     @Autowired UserService userService;
     @Autowired AuthService authService;
 
-    private UserResponse userResponse;
-    private UserResponse adminResponse;
+    private UserSummeryResponse userResponse;
+    private UserSummeryResponse adminResponse;
     
     @BeforeEach 
     void clean(){
@@ -44,8 +44,8 @@ public class PostServiceIT extends AbstractPostgresIT{
 
     @BeforeEach
     void setUp(){
-        userResponse = UserResponse.from(userRepository.create(UserFixture.defaultUser()));
-        adminResponse = UserResponse.from(userRepository.create(UserFixture.defaultAdmin()));
+        userResponse = UserSummeryResponse.from(userRepository.create(UserFixture.defaultUser()));
+        adminResponse = UserSummeryResponse.from(userRepository.create(UserFixture.defaultAdmin()));
     }
 
     @Test 

@@ -6,7 +6,7 @@ import com.noname.forum.dto.jwt.JwtRequest;
 import com.noname.forum.dto.jwt.JwtResponse;
 import com.noname.forum.dto.jwt.RefreshJwtRequest;
 import com.noname.forum.dto.user.UserRequestCreate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -31,7 +31,7 @@ public class AuthController implements  AuthApi{
 
     @Override
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@RequestBody @Valid  UserRequestCreate userCreateDTO) {
+    public ResponseEntity<UserSummeryResponse> register(@RequestBody @Valid  UserRequestCreate userCreateDTO) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(userCreateDTO));
     }
 

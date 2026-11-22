@@ -19,8 +19,9 @@ import com.noname.forum.dto.user.UserCredentials;
 import com.noname.forum.entity.User;
 import com.noname.forum.entity.UserRole;
 import com.noname.forum.repository.mapper.UserCredentialsRowMapper;
+import com.noname.forum.repository.mapper.UserDetailsMapper;
 import com.noname.forum.repository.mapper.UserListExtractor;
-import com.noname.forum.repository.mapper.UserRowMapper;
+import com.noname.forum.repository.mapper.UserSummaryMapper;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -30,30 +31,35 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor  
 public class UserRepository {
 
-    private final RoleMapExtractor roleMapExtractor;
-
     private final JdbcTemplate jdbcTemplate;
 
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
-    private final UserRowMapper userRowMapper;
-
+    private final RoleMapExtractor roleMapExtractor;
+    private final UserSummaryMapper userSummeryMapper;
+    private final UserDetailsMapper userDetailsMapper;
     private final UserCredentialsRowMapper userCredentialsRowMapper;
-
     private final UserListExtractor userListExtractor;
 
     private static final String SELECT_ALL = """
-                SELECT u.id, u.username, u.email, u.name, u.lastname, u.born_is, u.phone, u.is_active, u.description, r.role
+                SELECT u.id, u.username, u.name, u.lastname, u.born_is, u.is_active, u.description, r.role
                 FROM users u
                 JOIN userroles ur ON u.id = ur.user_id
                 JOIN roles r ON ur.role_id = r.id
                 """;
 
-    private static final String SELECT_ID = """
+    private static final String SUMMERY_SELECT_ID = """
+                SELECT u.id, u.username, u.name, u.lastname, u.born_is, u.is_active, u.description
+                FROM users u
+                WHERE u.id = ?
+                """;
+
+    private static final String DETAILS_SELECT_ID = """
                 SELECT u.id, u.username, u.email, u.name, u.lastname, u.born_is, u.phone, u.is_active, u.description
                 FROM users u
                 WHERE u.id = ?
                 """;
+
     private static final String SELECT_USERNAME = """
                 SELECT u.id, u.username, u.email, u.name, u.lastname, u.born_is, u.phone, u.is_active, u.description
                 FROM users u
@@ -105,9 +111,19 @@ public class UserRepository {
         return jdbcTemplate.query(SELECT_ALL, userListExtractor);
     }
 
-    public Optional<User> findById(Long id){
+    public Optional<User> findSummeryById(Long id){
         try {
-            User user = jdbcTemplate.queryForObject(SELECT_ID, userRowMapper, id);
+            User user = jdbcTemplate.queryForObject(SUMMERY_SELECT_ID, userSummeryMapper, id);
+            user.setUserRole(findRolesByUserId(id));
+            return Optional.of(user);
+        } catch (EmptyResultDataAccessException e) {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<User> findDetailsById(Long id){
+        try {
+            User user = jdbcTemplate.queryForObject(DETAILS_SELECT_ID, userDetailsMapper, id);
             user.setUserRole(findRolesByUserId(id));
             return Optional.of(user);
         } catch (EmptyResultDataAccessException e) {
@@ -117,7 +133,7 @@ public class UserRepository {
 
     public Optional<User> findByUsername(@NonNull String username){        
         try {
-            User user = jdbcTemplate.queryForObject(SELECT_USERNAME, userRowMapper, username);
+            User user = jdbcTemplate.queryForObject(SELECT_USERNAME, userSummeryMapper, username);
             user.setUserRole(findRolesByUserId(user.getId()));
             return Optional.of(user);
         } catch (EmptyResultDataAccessException e) {

@@ -69,4 +69,23 @@ public class PostControllerTest {
         verify(postService, times(1)).get(post.id());
     }
 
+    @Test 
+    void getAllPostsUserTest() throws Exception{
+        List<PostResponse> posts = new ArrayList<>();
+        posts.add(PostResponseFixture.defaultPostResponse1());
+        posts.add(PostResponseFixture.defaultPostResponse3());
+        Long id = 2L;
+
+
+        when(postService.getUser(id)).thenReturn(posts);
+        
+        mockMvc.perform(get("/posts/user/" + id))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].id").value(1))
+            .andExpect(jsonPath("$[1].id").value(3))
+            .andExpect(jsonPath("$").isArray());
+
+        verify(postService, times(1)).getUser(id);
+    }
+
 }

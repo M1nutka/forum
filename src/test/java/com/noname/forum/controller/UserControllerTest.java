@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.fixture.UserResponseFixture;
 import com.noname.forum.service.UserService;
 
@@ -50,7 +50,7 @@ public class UserControllerTest {
 
     @Test 
     void getAllUserTest() throws Exception {
-        List<UserResponse> users = new ArrayList<>();
+        List<UserSummeryResponse> users = new ArrayList<>();
         users.add(UserResponseFixture.defaultUser());
         users.add(UserResponseFixture.defaultAdmin());
 
@@ -66,16 +66,16 @@ public class UserControllerTest {
 
     @Test 
     void getUserTest() throws Exception {
-        UserResponse user = UserResponseFixture.defaultUser();
+        UserSummeryResponse user = UserResponseFixture.defaultUser();
 
-        when(userService.get(user.id())).thenReturn(user);
+        when(userService.getUserSummary(user.id())).thenReturn(user);
         
         mockMvc.perform(get("/users/{id}", user.id()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(1))
             .andExpect(jsonPath("$.username").value("NiAl"));
 
-        verify(userService, times(1)).get(user.id());
+        verify(userService, times(1)).getUserSummary(user.id());
     }
 
 }

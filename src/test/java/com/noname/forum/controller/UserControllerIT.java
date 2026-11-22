@@ -25,7 +25,7 @@ import com.noname.forum.dto.jwt.JwtRequest;
 import com.noname.forum.dto.user.UserCredentials;
 import com.noname.forum.dto.user.UserRequestCreate;
 import com.noname.forum.dto.user.UserRequestUpdate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.repository.UserRepository;
 import com.noname.forum.security.provider.JwtProvider;
 import com.noname.forum.service.AuthService;
@@ -47,7 +47,7 @@ public class UserControllerIT extends AbstractPostgresIT{
     private ObjectMapper objectMapper;
 
     private String accessToken;
-    private UserResponse userResponse;
+    private UserSummeryResponse userResponse;
 
     @BeforeEach 
     void clean(){
@@ -91,7 +91,7 @@ public class UserControllerIT extends AbstractPostgresIT{
 
     @Test 
     void whenUserIdDoesNotExistIT() throws Exception {
-        UserResponse user = UserResponseFixture.defaultUser();
+        UserSummeryResponse user = UserResponseFixture.defaultUser();
         
         mockMvc.perform(get("/users/{id}", user.id())
                 .header("Authorization", "Bearer " + accessToken))
@@ -106,6 +106,16 @@ public class UserControllerIT extends AbstractPostgresIT{
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(incorrectRequest)))
             .andExpect(status().isBadRequest())
+            .andReturn();
+    }
+
+    @Test 
+    void getProfileIT() throws Exception{
+        mockMvc.perform(get("/users/profile")
+                .header("Authorization", "Bearer " + accessToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.username").value("ogurchikRick"))
+            .andExpect(jsonPath("$.email").value(UserRequestCreateFixture.defaultRequestCreate().email()))
             .andReturn();
     }
 
@@ -174,4 +184,5 @@ public class UserControllerIT extends AbstractPostgresIT{
             .andExpect(status().isOk())
             .andReturn();
     }
+
 }

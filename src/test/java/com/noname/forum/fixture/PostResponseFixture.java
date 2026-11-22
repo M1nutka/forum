@@ -26,4 +26,14 @@ public class PostResponseFixture {
             new AuthorResponse(2L, "admin")
         );
     }
+
+    public static PostResponse defaultPostResponse3() {
+        return new PostResponse(
+            3L,
+            "key title kilo",
+            "my second post lorem",
+            LocalDateTime.of(2026, 2, 21, 2, 2),
+            new AuthorResponse(2L, "admin")
+        );
+    }
 }

@@ -34,6 +34,12 @@ public class PostService {
             .orElseThrow(() -> new PostNotFoundException(String.valueOf(id)));
     }
 
+    public List<PostResponse> getUser(Long id){
+        return postRepository.findUserPosts(id).stream()
+            .map(PostResponse::from)
+            .toList();
+    }
+
     public PostResponse create(PostRequest request, Long authorId) {
         Post postCreate = new Post();
         postCreate.setTitle(request.title());

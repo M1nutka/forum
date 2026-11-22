@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.noname.forum.dto.user.UserRequestCreate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.fixture.UserRequestCreateFixture;
 import com.noname.forum.fixture.UserResponseFixture;
 import com.noname.forum.service.AuthService;
@@ -48,7 +48,7 @@ public class AuthControllerTest {
     @Test 
     void registerTest() throws Exception{
         UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
-        UserResponse userResponse = UserResponseFixture.defaultUser2();
+        UserSummeryResponse userResponse = UserResponseFixture.defaultUser2();
         
         when(authService.register(userRequestCreate)).thenReturn(userResponse);
 
@@ -65,7 +65,7 @@ public class AuthControllerTest {
     @Test 
     void loginTest() throws Exception{
         UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
-        UserResponse userResponse = UserResponseFixture.defaultUser2();
+        UserSummeryResponse userResponse = UserResponseFixture.defaultUser2();
         
         when(authService.register(userRequestCreate)).thenReturn(userResponse);
 

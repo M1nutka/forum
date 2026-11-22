@@ -13,8 +13,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.noname.forum.dto.user.UserDetailsResponse;
 import com.noname.forum.dto.user.UserRequestUpdate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.service.UserService;
 
 import jakarta.validation.Valid;
@@ -35,7 +36,7 @@ public class UserController implements UserApi{
     @Override
     @PreAuthorize("isAuthenticated()")
     @GetMapping
-    public ResponseEntity<List<UserResponse>> getAll() {
+    public ResponseEntity<List<UserSummeryResponse>> getAll() {
         log.info("Get all users");
         return ResponseEntity.status(HttpStatus.OK).body(userService.getAll());
     }
@@ -43,14 +44,21 @@ public class UserController implements UserApi{
     @Override
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> get(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.OK).body(userService.get(id));
+    public ResponseEntity<UserSummeryResponse> getUserSummary(@PathVariable Long id) {
+        return ResponseEntity.status(HttpStatus.OK).body(userService.getUserSummary(id));
+    }
+
+    @Override
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/profile")
+    public ResponseEntity<UserDetailsResponse> getUserProfile (@AuthenticationPrincipal long id){
+        return ResponseEntity.status(HttpStatus.OK).body(userService.getUserDetails(id));
     }
     
     @Override
     @PreAuthorize("isAuthenticated()")
     @PutMapping
-    public ResponseEntity<UserResponse> update(@AuthenticationPrincipal Long userId, @RequestBody @Valid  UserRequestUpdate updateDTO) {
+    public ResponseEntity<UserSummeryResponse> update(@AuthenticationPrincipal Long userId, @RequestBody @Valid  UserRequestUpdate updateDTO) {
         return ResponseEntity.status(HttpStatus.OK).body(userService.update(userId, updateDTO));
     }
     
@@ -68,5 +76,12 @@ public class UserController implements UserApi{
     public ResponseEntity<?> removeAdmin(@PathVariable Long userId){
         userService.delete(userId);
         return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
+    @Override
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/admin/{id}")
+    public ResponseEntity<UserDetailsResponse> getAdmin(@PathVariable Long id) {
+        return ResponseEntity.status(HttpStatus.OK).body(userService.getUserDetails(id));
     }
 }

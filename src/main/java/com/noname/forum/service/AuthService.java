@@ -17,7 +17,7 @@ import com.noname.forum.dto.jwt.JwtRequest;
 import com.noname.forum.dto.jwt.JwtResponse;
 import com.noname.forum.dto.user.UserCredentials;
 import com.noname.forum.dto.user.UserRequestCreate;
-import com.noname.forum.dto.user.UserResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.entity.User;
 import com.noname.forum.entity.UserRole;
 import com.noname.forum.exception.RoleNotFoundException;
@@ -41,7 +41,7 @@ public class AuthService implements UserDetailsService{
     private final Map<String, String> refreshStorage = new HashMap<>();
     
     @Transactional 
-    public UserResponse register(UserRequestCreate userCreateCommands) {
+    public UserSummeryResponse register(UserRequestCreate userCreateCommands) {
         String hashPassword = passwordEncoder.encode(userCreateCommands.password());
 
         User userCreate = new User();
@@ -72,7 +72,7 @@ public class AuthService implements UserDetailsService{
         
         Collection<Long> roleIds = rolesMap.values();
         userRepository.assignRolesBatch(user.getId(), roleIds);
-        return UserResponse.from(user);
+        return UserSummeryResponse.from(user);
     }
 
     public JwtResponse login(@NonNull JwtRequest authRequest){
