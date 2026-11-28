@@ -69,19 +69,4 @@ public class UserController implements UserApi{
         userService.delete(userId);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
-
-    @Override
-    @PreAuthorize("hasRole('ADMIN')") 
-    @DeleteMapping("/admin/{id}")
-    public ResponseEntity<?> removeAdmin(@PathVariable Long userId){
-        userService.delete(userId);
-        return ResponseEntity.status(HttpStatus.OK).build();
-    }
-
-    @Override
-    @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/admin/{id}")
-    public ResponseEntity<UserDetailsResponse> getAdmin(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.OK).body(userService.getUserDetails(id));
-    }
 }

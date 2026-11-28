@@ -34,10 +34,4 @@ public interface  UserApi {
 
     @DeleteMapping
     public ResponseEntity<?> remove(@AuthenticationPrincipal Long userId);
-
-    @GetMapping("/admin/{id}")
-    public ResponseEntity<UserDetailsResponse> getAdmin(@PathVariable Long userId);
-
-    @DeleteMapping("/admin/{id}")
-    public ResponseEntity<?> removeAdmin(@PathVariable Long userId);
 }

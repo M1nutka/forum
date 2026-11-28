@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum UserRole  implements GrantedAuthority{
     USER("USER"),
+    EDITOR("EDITOR"),
     ADMIN("ADMIN");
 
     private final String vale;

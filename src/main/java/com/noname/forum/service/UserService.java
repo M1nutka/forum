@@ -48,12 +48,15 @@ public class UserService {
         }
         User user = new User();
         user.setId(id);
+        user.setUsername(userFound.get().getUsername());
         user.setEmail(updateRequest.email());
         user.setName(updateRequest.name());
         user.setLastname(updateRequest.lastname());
         user.setBornIs(updateRequest.bornIs());
+        user.setIsActive(userFound.get().getIsActive());
         user.setPhone(updateRequest.phone());
         user.setDescription(updateRequest.description());
+        user.setUserRole(userFound.get().getUserRole());
 
         userRepository.update(user);
         return UserSummeryResponse.from(user);
