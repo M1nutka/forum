@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 
@@ -25,6 +26,7 @@ import com.noname.forum.dto.user.UserCredentials;
 import com.noname.forum.dto.user.UserRequestCreate;
 import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.entity.User;
+import com.noname.forum.repository.PostRepository;
 import com.noname.forum.repository.UserRepository;
 import com.noname.forum.security.provider.JwtProvider;
 import com.noname.forum.service.AuthService;
@@ -42,6 +44,7 @@ public class PostControllerIT extends AbstractPostgresIT{
     @Autowired private AuthService authService;
     @Autowired private MockMvc mockMvc;
     @Autowired private JwtProvider jwtProvider;
+    @Autowired private PostRepository postRepository;
     @Autowired private UserRepository userRepository;
     @Autowired private PostService postService;
 
@@ -52,6 +55,7 @@ public class PostControllerIT extends AbstractPostgresIT{
     
     @BeforeEach 
     void clean(){
+        postRepository.deleteAll();
         userRepository.deleteAll();
     }
 
@@ -60,7 +64,7 @@ public class PostControllerIT extends AbstractPostgresIT{
         this.objectMapper = new ObjectMapper();
         this.objectMapper.registerModule(new JavaTimeModule());
 
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         userResponse = authService.register(userRequestCreate);
 
         UserCredentials userCredentials = new UserCredentials(
@@ -78,12 +82,18 @@ public class PostControllerIT extends AbstractPostgresIT{
         mockMvc.perform(get("/posts")
                 .header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].title").value("My first post!"))
-            .andExpect(jsonPath("$[0].description").value("Tu tu ru"))
-            .andExpect(jsonPath("$[0].author.username").value("ogurchikRick"))
-            .andExpect(jsonPath("$[1].title").value("My second post!"))
-            .andExpect(jsonPath("$[1].description").value("Lorem orem impale"))
-            .andExpect(jsonPath("$[1].author.username").value("ogurchikRick"))
+            .andExpect(jsonPath("$[0].id").isNumber())
+            .andExpect(jsonPath("$[0].title").value(postRequest.title()))
+            .andExpect(jsonPath("$[0].description").value(postRequest.description()))
+            .andExpect(jsonPath("$[0].createdAt").isString())
+            .andExpect(jsonPath("$[0].author.id").value(userResponse.id()))
+            .andExpect(jsonPath("$[0].author.username").value(userResponse.username()))
+            .andExpect(jsonPath("$[1].id").isNumber())
+            .andExpect(jsonPath("$[1].title").value(postRequest2.title()))
+            .andExpect(jsonPath("$[1].description").value(postRequest2.description()))
+            .andExpect(jsonPath("$[1].createdAt").isString())
+            .andExpect(jsonPath("$[1].author.id").value(userResponse.id()))
+            .andExpect(jsonPath("$[1].author.username").value(userResponse.username()))
             .andExpect(jsonPath("$").isArray());
     }
 
@@ -95,16 +105,19 @@ public class PostControllerIT extends AbstractPostgresIT{
         mockMvc.perform(get("/posts/{id}", postResponse.id())
                 .header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.title").value("My first post!"))
-            .andExpect(jsonPath("$.description").value("Tu tu ru"))
-            .andExpect(jsonPath("$.author.username").value("ogurchikRick"));
+            .andExpect(jsonPath("$.id").isNumber())
+            .andExpect(jsonPath("$.title").value(postRequest.title()))
+            .andExpect(jsonPath("$.description").value(postRequest.description()))
+            .andExpect(jsonPath("$.createdAt").isString())
+            .andExpect(jsonPath("$.author.id").value(userResponse.id()))
+            .andExpect(jsonPath("$.author.username").value(userResponse.username()));
     }
 
     @Test 
     void getAllUserIT() throws Exception{
         PostRequest postRequest = PostRequestFixture.defaultPost();
         PostRequest postRequest2 = PostRequestFixture.defaultPost2();
-        User user = userRepository.create(UserFixture.defaultUser());
+        User user = userRepository.create(UserFixture.defaultUser2());
         postService.create(postRequest, userResponse.id());
         postService.create(postRequest2, userResponse.id());
         postService.create(postRequest2, user.getId());
@@ -112,18 +125,24 @@ public class PostControllerIT extends AbstractPostgresIT{
         mockMvc.perform(get("/posts/user/" + userResponse.id())
                 .header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].title").value("My first post!"))
-            .andExpect(jsonPath("$[0].description").value("Tu tu ru"))
-            .andExpect(jsonPath("$[0].author.username").value("ogurchikRick"))
-            .andExpect(jsonPath("$[1].title").value("My second post!"))
-            .andExpect(jsonPath("$[1].description").value("Lorem orem impale"))
-            .andExpect(jsonPath("$[1].author.username").value("ogurchikRick"))
+            .andExpect(jsonPath("$[0].id").isNumber())
+            .andExpect(jsonPath("$[0].title").value(postRequest.title()))
+            .andExpect(jsonPath("$[0].description").value(postRequest.description()))
+            .andExpect(jsonPath("$[0].createdAt").isString())
+            .andExpect(jsonPath("$[0].author.id").value(userResponse.id()))
+            .andExpect(jsonPath("$[0].author.username").value(userResponse.username()))
+            .andExpect(jsonPath("$[1].id").isNumber())
+            .andExpect(jsonPath("$[1].title").value(postRequest2.title()))
+            .andExpect(jsonPath("$[1].description").value(postRequest2.description()))
+            .andExpect(jsonPath("$[1].createdAt").isString())
+            .andExpect(jsonPath("$[1].author.id").value(userResponse.id()))
+            .andExpect(jsonPath("$[1].author.username").value(userResponse.username()))
             .andExpect(jsonPath("$").isArray());
     }
 
     @Test
     void whenPostIdDoesNotExistIT() throws Exception{
-        mockMvc.perform(get("/posts/{id}", 999L)
+        mockMvc.perform(get("/posts/{id}", 1L)
                 .header("Authorization", "Bearer " + accessToken)) 
             .andExpect(status().isNotFound()); 
     }
@@ -137,9 +156,12 @@ public class PostControllerIT extends AbstractPostgresIT{
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(postRequest)))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.title").value("My first post!"))
-            .andExpect(jsonPath("$.description").value("Tu tu ru"))
-            .andExpect(jsonPath("$.author.id").value(userResponse.id()));
+            .andExpect(jsonPath("$.id").isNumber())
+            .andExpect(jsonPath("$.title").value(postRequest.title()))
+            .andExpect(jsonPath("$.description").value(postRequest.description()))
+            .andExpect(jsonPath("$.createdAt").isString())
+            .andExpect(jsonPath("$.author.id").value(userResponse.id()))
+            .andExpect(jsonPath("$.author.username").value(userResponse.username()));
     }
 
     @Test 
@@ -163,9 +185,12 @@ public class PostControllerIT extends AbstractPostgresIT{
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(postRequest)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.title").value("My first post!"))
-            .andExpect(jsonPath("$.description").value("Tu tu ru"))
-            .andExpect(jsonPath("$.author.id").value(userResponse.id()));
+            .andExpect(jsonPath("$.id").isNumber())
+            .andExpect(jsonPath("$.title").value(postRequest.title()))
+            .andExpect(jsonPath("$.description").value(postRequest.description()))
+            .andExpect(jsonPath("$.createdAt").isString())
+            .andExpect(jsonPath("$.author.id").value(userResponse.id()))
+            .andExpect(jsonPath("$.author.username").value(userResponse.username()));
     }
 
     @Test 

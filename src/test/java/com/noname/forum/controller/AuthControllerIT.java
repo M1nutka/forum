@@ -21,6 +21,7 @@ import com.noname.forum.dto.jwt.JwtResponse;
 import com.noname.forum.dto.jwt.RefreshJwtRequest;
 import com.noname.forum.dto.user.UserRequestCreate;
 import com.noname.forum.dto.user.UserSummeryResponse;
+import com.noname.forum.entity.UserRole;
 import com.noname.forum.fixture.JwtRequestFixture;
 import com.noname.forum.fixture.UserRequestCreateFixture;
 import com.noname.forum.repository.UserRepository;
@@ -52,7 +53,7 @@ public class AuthControllerIT extends AbstractPostgresIT{
         this.objectMapper = new ObjectMapper();
         this.objectMapper.registerModule(new JavaTimeModule());
 
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         user = authService.register(userRequestCreate);
 
         JwtResponse jwtResponse = authService.login(JwtRequestFixture.defultJwtRequest());
@@ -68,8 +69,14 @@ public class AuthControllerIT extends AbstractPostgresIT{
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userRequestCreate)))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.username").value("mortyyy"))
-            .andExpect(jsonPath("$.name").value("Morty"));
+            .andExpect(jsonPath("$.id").isNumber())
+            .andExpect(jsonPath("$.username").value(userRequestCreate.username()))
+            .andExpect(jsonPath("$.name").value(userRequestCreate.name()))
+            .andExpect(jsonPath("$.lastname").value(userRequestCreate.lastname()))
+            .andExpect(jsonPath("$.bornIs").value(String.valueOf(userRequestCreate.bornIs())))
+            .andExpect(jsonPath("$.isActive").value(String.valueOf(true)))
+            .andExpect(jsonPath("$.description").value(userRequestCreate.description()))
+            .andExpect(jsonPath("$.userRole").value(UserRole.USER.name()));
     }
 
     @Test 
@@ -90,8 +97,8 @@ public class AuthControllerIT extends AbstractPostgresIT{
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(jwtRequest)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.accessToken").isNotEmpty())
-            .andExpect(jsonPath("$.refreshToken").isNotEmpty());
+            .andExpect(jsonPath("$.accessToken").isString())
+            .andExpect(jsonPath("$.refreshToken").isString());
     }
 
     @Test 
@@ -120,8 +127,8 @@ public class AuthControllerIT extends AbstractPostgresIT{
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(refreshJwtRequest)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.accessToken").isNotEmpty())
-            .andExpect(jsonPath("$.refreshToken").isNotEmpty());
+            .andExpect(jsonPath("$.accessToken").isString())
+            .andExpect(jsonPath("$.refreshToken").isString());
     }
 
     @Test 
@@ -148,8 +155,8 @@ public class AuthControllerIT extends AbstractPostgresIT{
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(refreshJwtRequest)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.accessToken").isNotEmpty())
-            .andExpect(jsonPath("$.refreshToken").isNotEmpty());
+            .andExpect(jsonPath("$.accessToken").isString())
+            .andExpect(jsonPath("$.refreshToken").isString());
     }
 
     @Test 

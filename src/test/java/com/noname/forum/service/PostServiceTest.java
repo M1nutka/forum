@@ -23,35 +23,49 @@ import org.springframework.security.access.AccessDeniedException;
 
 import com.noname.forum.dto.post.PostRequest;
 import com.noname.forum.dto.post.PostResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.entity.Post;
 import com.noname.forum.exception.PostNotFoundException;
 import com.noname.forum.repository.PostRepository;
 import com.noname.forum.fixture.PostFixture;
 import com.noname.forum.fixture.PostRequestFixture;
+import com.noname.forum.fixture.UserResponseFixture;
 @ExtendWith (MockitoExtension.class)
 public class PostServiceTest {
     
     @Mock 
     private PostRepository postRepository;
 
+    @Mock 
+    private UserService userService;
+
     @InjectMocks  
     private PostService postService;
 
     @Test
     void getAllPostsTest() throws Exception{
-        List<Post> posts = new ArrayList<>();
-        posts.add(PostFixture.defaultPost1());
-        posts.add(PostFixture.defaultPost2());
+        List<Post> postsData = new ArrayList<>();
+        Post post1 = PostFixture.defaultPost1();
+        Post post2 = PostFixture.defaultPost2();
+        postsData.add(post1);
+        postsData.add(post2);
 
-        when(postRepository.findAllPosts()).thenReturn(posts);
+        when(postRepository.findAllPosts()).thenReturn(postsData);
 
-        List<PostResponse> result = postService.getAll();
-        assertNotNull(result);
-        assertEquals(2, result.size());
-        assertEquals(1L, result.get(0).id());
-        assertEquals("NiAl", result.get(0).author().username());
-        assertEquals(2L, result.get(1).id());
-        assertEquals("admin", result.get(1).author().username());
+        List<PostResponse> posts = postService.getAll();
+        assertNotNull(posts);
+        assertEquals(2, posts.size());
+        assertEquals(post1.getTitle(), posts.get(0).title());
+        assertEquals(post1.getDescription(), posts.get(0).description());
+        assertNotNull(posts.get(0).createdAt());
+        assertEquals(post1.getAuthor().getId(), posts.get(0).author().id());
+        assertEquals(post1.getAuthor().getUsername(), posts.get(0).author().username());
+
+        assertEquals(post2.getTitle(), posts.get(1).title());
+        assertEquals(post2.getDescription(), posts.get(1).description());
+        assertNotNull(posts.get(1).createdAt());
+        assertEquals(post2.getAuthor().getId(), posts.get(1).author().id());
+        assertEquals(post2.getAuthor().getUsername(), posts.get(1).author().username());
 
         verify(postRepository, times(1)).findAllPosts();
     }
@@ -59,14 +73,17 @@ public class PostServiceTest {
     @Test
     void getPostTest() throws Exception{
         Long postId = 1L;
-        Post post = PostFixture.defaultPost1();
+        Post postData = PostFixture.defaultPost1();
 
-        when(postRepository.findPostId(postId)).thenReturn(Optional.of(post));
+        when(postRepository.findPostId(postId)).thenReturn(Optional.of(postData));
 
-        PostResponse result = postService.get(postId);
-        assertNotNull(result);
-        assertEquals(1L, result.id());
-        assertEquals("NiAl", result.author().username());
+        PostResponse post = postService.get(postId);
+        assertNotNull(post);
+        assertEquals(postData.getTitle(), post.title());
+        assertEquals(postData.getDescription(), post.description());
+        assertNotNull(post.createdAt());
+        assertEquals(postData.getAuthor().getId(), post.author().id());
+        assertEquals(postData.getAuthor().getUsername(), post.author().username());
 
         verify(postRepository, times(1)).findPostId(postId);
     }
@@ -88,34 +105,40 @@ public class PostServiceTest {
 
     @Test
     void createPostTest() throws Exception{
-        Long userId = 1L;
         PostRequest postDTO = PostRequestFixture.defaultPost(); 
-        Post post = PostFixture.defaultPost1();
+        Post postData = PostFixture.defaultReqPost3();
+        UserSummeryResponse userSummeryResponse = UserResponseFixture.defaultUser();
 
-        when(postRepository.createPost(any(Post.class))).thenReturn(post);
+        when(postRepository.createPost(any(Post.class))).thenReturn(postData);
+        when(userService.getUserSummary(postData.getAuthor().getId())).thenReturn(userSummeryResponse);
 
-        PostResponse result = postService.create(postDTO, userId);
-        assertNotNull(result);
-        assertEquals(1L, result.id());
-        assertEquals("NiAl", result.author().username());
+        PostResponse post = postService.create(postDTO, postData.getAuthor().getId());
+        assertNotNull(post);
+        assertEquals(postDTO.title(), post.title());
+        assertEquals(postDTO.description(), post.description());
+        assertNotNull(post.createdAt());
+        assertEquals(postData.getAuthor().getId(), post.author().id());
+        assertEquals(postData.getAuthor().getUsername(), post.author().username());
 
         verify(postRepository, times(1)).createPost(any(Post.class));
     }
 
     @Test
     void updatePostTest() throws Exception{
-        Long userId = 1L;
-        Long postId = 1L;
         PostRequest postDTO = PostRequestFixture.defaultPost(); 
-        Post post = PostFixture.defaultPost1();
+        Post postData = PostFixture.defaultReqPost3();
+        Long postId = 1L;
 
-        when(postRepository.isAuthorPost(postId)).thenReturn(userId);
-        when(postRepository.findPostId(postId)).thenReturn(Optional.of(post));
+        when(postRepository.isAuthorPost(postId)).thenReturn(postData.getAuthor().getId());
+        when(postRepository.findPostId(postId)).thenReturn(Optional.of(postData));
 
-        PostResponse result = postService.update(postDTO, postId, userId);
-        assertNotNull(result);
-        assertEquals(1L, result.id());
-        assertEquals("NiAl", result.author().username());
+        PostResponse post = postService.update(postDTO, postId, postData.getAuthor().getId());
+        assertNotNull(post);
+        assertEquals(postDTO.title(), post.title());
+        assertEquals(postDTO.description(), post.description());
+        assertNotNull(post.createdAt());
+        assertEquals(postData.getAuthor().getId(), post.author().id());
+        assertEquals(postData.getAuthor().getUsername(), post.author().username());
 
         verify(postRepository, times(1)).isAuthorPost(postId);
         verify(postRepository, times(2)).findPostId(postId);
@@ -124,7 +147,7 @@ public class PostServiceTest {
     @Test
     void shouldThrowWhenAnotherPostUpdateTest() throws Exception{
         Long userId = 1L;
-        Long postId = 999L;
+        Long postId = 1L;
         PostRequest postRequest = PostRequestFixture.defaultPost();         
 
         when(postRepository.findPostId(postId)).thenReturn(Optional.empty());
@@ -172,7 +195,7 @@ public class PostServiceTest {
     @Test
     void shouldThrowWhenAnotherPostTest() throws Exception{
         Long userId = 1L;
-        Long postId = 999L;        
+        Long postId = 1L;        
 
         when(postRepository.findPostId(postId)).thenReturn(Optional.empty());
 
@@ -185,10 +208,11 @@ public class PostServiceTest {
     @Test
     void shouldThrowWhenNotAuthorTest() throws Exception{
         Long userId = 2L;
+        Long authorId = 1L;
         Long postId = 1L;        
         Post post = PostFixture.defaultPost1();
 
-        when(postRepository.isAuthorPost(postId)).thenReturn(1L);
+        when(postRepository.isAuthorPost(postId)).thenReturn(authorId);
         when(postRepository.findPostId(postId)).thenReturn(Optional.of(post));
 
         assertThrows(AccessDeniedException.class,

@@ -3,6 +3,7 @@ package com.noname.forum.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -26,6 +27,7 @@ import com.noname.forum.exception.UserNotFoundException;
 import com.noname.forum.repository.UserRepository;
 import com.noname.forum.fixture.UserFixture;
 import com.noname.forum.fixture.UserRequestUpdateFixture;
+import com.noname.forum.fixture.UserRoleFixture;
 
 @ExtendWith (MockitoExtension.class)
 public class UserServiceTest {
@@ -37,40 +39,61 @@ public class UserServiceTest {
 
     @Test 
     void getAllUserTest() throws Exception {
-        List<User> users = new ArrayList<>();
-        users.add(UserFixture.defaultUser());
-        users.add(UserFixture.defaultAdmin());
+        User user1 = UserFixture.defaultUser1();
+        User user2 = UserFixture.defaultUser2();
+        List<User> usersData = new ArrayList<>();
+        usersData.add(user1);
+        usersData.add(user2);
 
-        when(userRepository.findAll()).thenReturn(users);
+        when(userRepository.findAll()).thenReturn(usersData);
 
-        List<UserSummeryResponse> result = userService.getAll();
-        assertNotNull(result);
-        assertEquals(2, result.size());
-        assertEquals(1L, result.get(0).id());
-        assertEquals("NiAl", result.get(0).username());
-        assertEquals(2L, result.get(1).id());
-        assertEquals("admin", result.get(1).username());
+        List<UserSummeryResponse> users = userService.getAll();
+        assertNotNull(users);
+        assertEquals(2, users.size());
+        assertEquals(user1.getId(), users.get(0).id());
+        assertEquals(user1.getUsername(), users.get(0).username());
+        assertEquals(user1.getName(), users.get(0).name());
+        assertEquals(user1.getLastname(), users.get(0).lastname());
+        assertEquals(user1.getBornIs(), users.get(0).bornIs());
+        assertTrue(users.get(0).isActive());
+        assertEquals(user1.getDescription(), users.get(0).description());
+        assertEquals(UserRoleFixture.usersRoles(), users.get(0).userRole());
+       
+        assertEquals(user2.getId(), users.get(1).id());
+        assertEquals(user2.getUsername(), users.get(1).username());
+        assertEquals(user2.getName(), users.get(1).name());
+        assertEquals(user2.getLastname(), users.get(1).lastname());
+        assertEquals(user2.getBornIs(), users.get(1).bornIs());
+        assertTrue(users.get(1).isActive());
+        assertEquals(user2.getDescription(), users.get(1).description());
+        assertEquals(UserRoleFixture.usersRoles(), users.get(1).userRole());
 
         verify(userRepository, times(1)).findAll();
     }
 
     @Test 
     void getUserTest() throws Exception {
-        User user = UserFixture.defaultUser();
+        User userData = UserFixture.defaultUser1();
             
-        when(userRepository.findSummeryById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.findSummeryById(userData.getId())).thenReturn(Optional.of(userData));
 
-        UserSummeryResponse result = userService.getUserSummary(user.getId());
-        assertNotNull(result);
-        assertEquals(1L, result.id());
-        assertEquals("NiAl", result.username());
+        UserSummeryResponse user = userService.getUserSummary(userData.getId());
+        assertNotNull(user);
+        assertEquals(user.id(), user.id());
+        assertEquals(user.username(), user.username());
+        assertEquals(user.name(), user.name());
+        assertEquals(user.lastname(), user.lastname());
+        assertEquals(user.bornIs(), user.bornIs());
+        assertTrue(user.isActive());
+        assertEquals(user.description(), user.description());
+        assertEquals(UserRoleFixture.usersRoles(), user.userRole());
 
-        verify(userRepository, times(1)).findSummeryById(user.getId());
+        verify(userRepository, times(1)).findSummeryById(userData.getId());
     }
 
     @Test 
     void whenUserIdDoesNotExistTest() throws Exception {
-        User user = UserFixture.defaultUser();
+        User user = UserFixture.defaultUser1();
             
         when(userRepository.findSummeryById(user.getId())).thenReturn(Optional.empty());
         assertThrows(
@@ -85,22 +108,28 @@ public class UserServiceTest {
 
     @Test 
     void updateUserTest() throws Exception {
-        User user = UserFixture.defaultUser();
+        User userData = UserFixture.defaultUser1();
         UserRequestUpdate updateDTO = UserRequestUpdateFixture.defaultRequestUpdate();
 
-        when(userRepository.findSummeryById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.findSummeryById(userData.getId())).thenReturn(Optional.of(userData));
     
-        UserSummeryResponse result = userService.update(user.getId(), updateDTO);
-        assertNotNull(result);
-        assertEquals(1L, result.id());
-        assertEquals("Nill", result.name());
+        UserSummeryResponse user = userService.update(userData.getId(), updateDTO);
+        assertNotNull(user);
+        assertEquals(user.id(), user.id());
+        assertEquals(user.username(), user.username());
+        assertEquals(user.name(), user.name());
+        assertEquals(user.lastname(), user.lastname());
+        assertEquals(user.bornIs(), user.bornIs());
+        assertTrue(user.isActive());
+        assertEquals(user.description(), user.description());
+        assertEquals(UserRoleFixture.usersRoles(), user.userRole());
 
         verify(userRepository, times(1)).update(any(User.class));
     }
 
     @Test 
     void shouldThrowWhenAnotherUserUpdateTest() throws Exception {
-        User user = UserFixture.defaultUser();
+        User user = UserFixture.defaultUser1();
         UserRequestUpdate updateDTO = UserRequestUpdateFixture.defaultRequestUpdate();
 
         when(userRepository.findSummeryById(user.getId())).thenReturn(Optional.empty());

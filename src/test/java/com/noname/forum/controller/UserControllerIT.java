@@ -26,13 +26,13 @@ import com.noname.forum.dto.user.UserCredentials;
 import com.noname.forum.dto.user.UserRequestCreate;
 import com.noname.forum.dto.user.UserRequestUpdate;
 import com.noname.forum.dto.user.UserSummeryResponse;
+import com.noname.forum.entity.UserRole;
 import com.noname.forum.repository.UserRepository;
 import com.noname.forum.security.provider.JwtProvider;
 import com.noname.forum.service.AuthService;
 import com.noname.forum.fixture.JwtRequestFixture;
 import com.noname.forum.fixture.UserRequestCreateFixture;
 import com.noname.forum.fixture.UserRequestUpdateFixture;
-import com.noname.forum.fixture.UserResponseFixture;
 
 @SpringBootTest 
 @AutoConfigureMockMvc
@@ -48,6 +48,7 @@ public class UserControllerIT extends AbstractPostgresIT{
 
     private String accessToken;
     private UserSummeryResponse userResponse;
+    private UserRequestCreate userRequestCreate;
 
     @BeforeEach 
     void clean(){
@@ -59,7 +60,7 @@ public class UserControllerIT extends AbstractPostgresIT{
         this.objectMapper = new ObjectMapper();
         this.objectMapper.registerModule(new JavaTimeModule());
 
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         userResponse = authService.register(userRequestCreate);
 
         UserCredentials userCredentials = new UserCredentials(
@@ -70,13 +71,27 @@ public class UserControllerIT extends AbstractPostgresIT{
     @Test 
     void getAllIT() throws Exception{
         UserRequestCreate userRequestCreate2 = UserRequestCreateFixture.defaultRequestCreate2();
-        authService.register(userRequestCreate2);
+        UserSummeryResponse userSummeryResponse2 = authService.register(userRequestCreate2);
 
         mockMvc.perform(get("/users")
                 .header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].username").value("ogurchikRick"))
-            .andExpect(jsonPath("$[1].username").value("mortyyy"))
+            .andExpect(jsonPath("$[0].id").value(userResponse.id()))
+            .andExpect(jsonPath("$[0].username").value(userResponse.username()))
+            .andExpect(jsonPath("$[0].name").value(userResponse.name()))
+            .andExpect(jsonPath("$[0].lastname").value(userResponse.lastname()))
+            .andExpect(jsonPath("$[0].bornIs").value(String.valueOf(userResponse.bornIs())))
+            .andExpect(jsonPath("$[0].isActive").value(String.valueOf(true)))
+            .andExpect(jsonPath("$[0].description").value(userResponse.description()))
+            .andExpect(jsonPath("$[0].userRole").value(UserRole.USER.name()))
+            .andExpect(jsonPath("$[1].id").value(userSummeryResponse2.id()))
+            .andExpect(jsonPath("$[1].username").value(userSummeryResponse2.username()))
+            .andExpect(jsonPath("$[1].name").value(userSummeryResponse2.name()))
+            .andExpect(jsonPath("$[1].lastname").value(userSummeryResponse2.lastname()))
+            .andExpect(jsonPath("$[1].bornIs").value(String.valueOf(userSummeryResponse2.bornIs())))
+            .andExpect(jsonPath("$[1].isActive").value(String.valueOf(true)))
+            .andExpect(jsonPath("$[1].description").value(userSummeryResponse2.description()))
+            .andExpect(jsonPath("$[1].userRole").value(UserRole.USER.name()))
             .andExpect(jsonPath("$").isArray());
     }
 
@@ -85,15 +100,22 @@ public class UserControllerIT extends AbstractPostgresIT{
         mockMvc.perform(get("/users/{id}", userResponse.id())
                 .header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.username").value("ogurchikRick"))
+            .andExpect(jsonPath("$.id").value(userResponse.id()))
+            .andExpect(jsonPath("$.username").value(userResponse.username()))
+            .andExpect(jsonPath("$.name").value(userResponse.name()))
+            .andExpect(jsonPath("$.lastname").value(userResponse.lastname()))
+            .andExpect(jsonPath("$.bornIs").value(String.valueOf(userResponse.bornIs())))
+            .andExpect(jsonPath("$.isActive").value(String.valueOf(true)))
+            .andExpect(jsonPath("$.description").value(userResponse.description()))
+            .andExpect(jsonPath("$.userRole").value(UserRole.USER.name()))
             .andReturn();
     }
 
     @Test 
     void whenUserIdDoesNotExistIT() throws Exception {
-        UserSummeryResponse user = UserResponseFixture.defaultUser();
+        Long userId = 0L;
         
-        mockMvc.perform(get("/users/{id}", user.id())
+        mockMvc.perform(get("/users/{id}", userId)
                 .header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isNotFound());
     }
@@ -114,8 +136,16 @@ public class UserControllerIT extends AbstractPostgresIT{
         mockMvc.perform(get("/users/profile")
                 .header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.username").value("ogurchikRick"))
-            .andExpect(jsonPath("$.email").value(UserRequestCreateFixture.defaultRequestCreate().email()))
+            .andExpect(jsonPath("$.id").value(userResponse.id()))
+            .andExpect(jsonPath("$.username").value(userResponse.username()))
+            .andExpect(jsonPath("$.email").value(userRequestCreate.email()))
+            .andExpect(jsonPath("$.name").value(userResponse.name()))
+            .andExpect(jsonPath("$.lastname").value(userResponse.lastname()))
+            .andExpect(jsonPath("$.bornIs").value(String.valueOf(userResponse.bornIs())))
+            .andExpect(jsonPath("$.phone").value(userRequestCreate.phone()))
+            .andExpect(jsonPath("$.isActive").value(String.valueOf(true)))
+            .andExpect(jsonPath("$.description").value(userResponse.description()))
+            .andExpect(jsonPath("$.userRole").value(UserRole.USER.name()))
             .andReturn();
     }
 
@@ -127,7 +157,14 @@ public class UserControllerIT extends AbstractPostgresIT{
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userRequestCreate)))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.name").value("Morty"))
+            .andExpect(jsonPath("$.id").isNumber())
+            .andExpect(jsonPath("$.username").value(userRequestCreate.username()))
+            .andExpect(jsonPath("$.name").value(userRequestCreate.name()))
+            .andExpect(jsonPath("$.lastname").value(userRequestCreate.lastname()))
+            .andExpect(jsonPath("$.bornIs").value(String.valueOf(userRequestCreate.bornIs())))
+            .andExpect(jsonPath("$.isActive").value(String.valueOf(true)))
+            .andExpect(jsonPath("$.description").value(userRequestCreate.description()))
+            .andExpect(jsonPath("$.userRole").value(UserRole.USER.name()))
             .andExpect(jsonPath("$.password").doesNotExist())
             .andReturn();
 
@@ -137,8 +174,8 @@ public class UserControllerIT extends AbstractPostgresIT{
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(jwtRequest)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.accessToken").isNotEmpty())
-            .andExpect(jsonPath("$.refreshToken").isNotEmpty())
+            .andExpect(jsonPath("$.accessToken").isString())
+            .andExpect(jsonPath("$.refreshToken").isString())
             .andReturn();
 
         Integer userId = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
@@ -147,7 +184,14 @@ public class UserControllerIT extends AbstractPostgresIT{
         mockMvc.perform(get("/users/{id}", userId)
             .header("Authorization", "Bearer " + accessToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Morty"))
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.username").value(userRequestCreate.username()))
+                .andExpect(jsonPath("$.name").value(userRequestCreate.name()))
+                .andExpect(jsonPath("$.lastname").value(userRequestCreate.lastname()))
+                .andExpect(jsonPath("$.bornIs").value(String.valueOf(userRequestCreate.bornIs())))
+                .andExpect(jsonPath("$.isActive").value(String.valueOf(true)))
+                .andExpect(jsonPath("$.description").value(userRequestCreate.description()))
+                .andExpect(jsonPath("$.userRole").value(UserRole.USER.name()))
                 .andExpect(jsonPath("$.password").doesNotExist())
                 .andReturn();
     }
@@ -161,7 +205,15 @@ public class UserControllerIT extends AbstractPostgresIT{
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userRequestUpdate)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.name").value("Nill"))
+            .andExpect(jsonPath("$.id").isNumber())
+            .andExpect(jsonPath("$.username").value(userResponse.username()))
+            .andExpect(jsonPath("$.name").value(userRequestUpdate.name()))
+            .andExpect(jsonPath("$.lastname").value(userRequestUpdate.lastname()))
+            .andExpect(jsonPath("$.bornIs").value(String.valueOf(userRequestUpdate.bornIs())))
+            .andExpect(jsonPath("$.isActive").value(String.valueOf(true)))
+            .andExpect(jsonPath("$.description").value(userRequestUpdate.description()))
+            .andExpect(jsonPath("$.userRole").value(UserRole.USER.name()))
+            .andExpect(jsonPath("$.password").doesNotExist())
             .andReturn();
     }
 

@@ -21,6 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.noname.forum.dto.user.UserRequestCreate;
 import com.noname.forum.dto.user.UserSummeryResponse;
+import com.noname.forum.entity.UserRole;
 import com.noname.forum.fixture.UserRequestCreateFixture;
 import com.noname.forum.fixture.UserResponseFixture;
 import com.noname.forum.service.AuthService;
@@ -47,8 +48,8 @@ public class AuthControllerTest {
 
     @Test 
     void registerTest() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
-        UserSummeryResponse userResponse = UserResponseFixture.defaultUser2();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
+        UserSummeryResponse userResponse = UserResponseFixture.createdUser3();
         
         when(authService.register(userRequestCreate)).thenReturn(userResponse);
 
@@ -56,16 +57,21 @@ public class AuthControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userRequestCreate)))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.id").value(3))
-            .andExpect(jsonPath("$.username").value("ogurchikRick"));
+            .andExpect(jsonPath("$.username").value(userRequestCreate.username()))
+            .andExpect(jsonPath("$.name").value(userRequestCreate.name()))
+            .andExpect(jsonPath("$.lastname").value(userRequestCreate.lastname()))
+            .andExpect(jsonPath("$.bornIs").value(String.valueOf(userRequestCreate.bornIs())))
+            .andExpect(jsonPath("$.isActive").value(String.valueOf(true)))
+            .andExpect(jsonPath("$.description").value(userRequestCreate.description()))
+            .andExpect(jsonPath("$.userRole").value(UserRole.USER.name()));
 
         verify(authService, times(1)).register(userRequestCreate);
     }
 
     @Test 
     void loginTest() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
-        UserSummeryResponse userResponse = UserResponseFixture.defaultUser2();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
+        UserSummeryResponse userResponse = UserResponseFixture.createdUser3();
         
         when(authService.register(userRequestCreate)).thenReturn(userResponse);
 
@@ -73,8 +79,13 @@ public class AuthControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userRequestCreate)))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.id").value(3))
-            .andExpect(jsonPath("$.username").value("ogurchikRick"));
+            .andExpect(jsonPath("$.username").value(userRequestCreate.username()))
+            .andExpect(jsonPath("$.name").value(userRequestCreate.name()))
+            .andExpect(jsonPath("$.lastname").value(userRequestCreate.lastname()))
+            .andExpect(jsonPath("$.bornIs").value(String.valueOf(userRequestCreate.bornIs())))
+            .andExpect(jsonPath("$.isActive").value(String.valueOf(true)))
+            .andExpect(jsonPath("$.description").value(userRequestCreate.description()))
+            .andExpect(jsonPath("$.userRole").value(UserRole.USER.name()));
 
         verify(authService, times(1)).register(userRequestCreate);
     }

@@ -3,6 +3,7 @@ package com.noname.forum.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import com.noname.forum.exception.UnvalidTokenException;
 import com.noname.forum.exception.UserNotFoundException;
 import com.noname.forum.fixture.JwtRequestFixture;
 import com.noname.forum.fixture.UserRequestCreateFixture;
+import com.noname.forum.fixture.UserRoleFixture;
 import com.noname.forum.repository.UserRepository;
 
 @SpringBootTest 
@@ -36,17 +38,23 @@ public class AuthServiceIT extends AbstractPostgresIT{
 
     @Test
     void registerIT() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
 
         UserSummeryResponse userResponse = authService.register(userRequestCreate);
         assertNotNull(userResponse);
-        assertEquals(userResponse.id(), userResponse.id());
+        assertNotNull(userResponse.id());
         assertEquals(userRequestCreate.username(), userResponse.username());
+        assertEquals(userRequestCreate.name(), userResponse.name());
+        assertEquals(userRequestCreate.lastname(), userResponse.lastname());
+        assertEquals(userRequestCreate.bornIs(), userResponse.bornIs());
+        assertTrue(userResponse.isActive());
+        assertEquals(userRequestCreate.description(), userResponse.description());
+        assertEquals(UserRoleFixture.usersRoles(), userResponse.userRole());
     }
 
     @Test
     void loginIT() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         authService.register(userRequestCreate);
 
         JwtRequest jwtRequest = JwtRequestFixture.defultJwtRequest();
@@ -69,7 +77,7 @@ public class AuthServiceIT extends AbstractPostgresIT{
 
     @Test
     void loginUncorrectPasswordIT() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         authService.register(userRequestCreate);
 
         JwtRequest jwtRequest = JwtRequestFixture.PasswordIncorrectJwtRequest();
@@ -83,7 +91,7 @@ public class AuthServiceIT extends AbstractPostgresIT{
 
     @Test
     void getAccessTokenIT() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         authService.register(userRequestCreate);
         JwtRequest jwtRequest = JwtRequestFixture.defultJwtRequest();
         JwtResponse jwtResponse = authService.login(jwtRequest);
@@ -96,7 +104,7 @@ public class AuthServiceIT extends AbstractPostgresIT{
 
     @Test
     void unvalidAccessTokenIT() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         authService.register(userRequestCreate);
         JwtRequest jwtRequest = JwtRequestFixture.defultJwtRequest();
         JwtResponse jwtResponse = authService.login(jwtRequest);
@@ -111,7 +119,7 @@ public class AuthServiceIT extends AbstractPostgresIT{
 
     @Test
     void UserDeletedAccessTokenIT() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         UserSummeryResponse userResponse = authService.register(userRequestCreate);
         JwtRequest jwtRequest = JwtRequestFixture.defultJwtRequest();
         JwtResponse jwtResponse = authService.login(jwtRequest);
@@ -127,9 +135,9 @@ public class AuthServiceIT extends AbstractPostgresIT{
         assert(exception.getMessage()).contains(userResponse.username());
     }
 
-        @Test
+    @Test
     void getRefreshTokenIT() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         authService.register(userRequestCreate);
         JwtRequest jwtRequest = JwtRequestFixture.defultJwtRequest();
         JwtResponse jwtResponse = authService.login(jwtRequest);
@@ -142,7 +150,7 @@ public class AuthServiceIT extends AbstractPostgresIT{
 
     @Test
     void unvalidRefreshTokenIT() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         authService.register(userRequestCreate);
         JwtRequest jwtRequest = JwtRequestFixture.defultJwtRequest();
         JwtResponse jwtResponse = authService.login(jwtRequest);
@@ -157,7 +165,7 @@ public class AuthServiceIT extends AbstractPostgresIT{
 
     @Test
     void UserDeletedRefreshTokenIT() throws Exception{
-        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate();
+        UserRequestCreate userRequestCreate = UserRequestCreateFixture.defaultRequestCreate1();
         UserSummeryResponse userResponse = authService.register(userRequestCreate);
         JwtRequest jwtRequest = JwtRequestFixture.defultJwtRequest();
         JwtResponse jwtResponse = authService.login(jwtRequest);

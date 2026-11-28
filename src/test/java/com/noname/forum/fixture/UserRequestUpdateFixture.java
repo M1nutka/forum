@@ -7,12 +7,12 @@ import com.noname.forum.dto.user.UserRequestUpdate;
 public class UserRequestUpdateFixture {
     
     public static UserRequestUpdate defaultRequestUpdate() {
-        return new UserRequestUpdate("test@gmail.com",
-            "Nill", "Amstrong", LocalDate.of(1934,12,12),
-            "+45556667788", "I am Nill Amstrong");
+        return new UserRequestUpdate("exemplerequest@gmail.com",
+            "test_upd_name_1", "test_upd_lastname_1", LocalDate.of(2001,11,11),
+            "+10101010101", "test_upd_description_1");
     }
 
     public static UserRequestUpdate incorrectRequest() {
-        return new UserRequestUpdate("wqewqwr", "qw", null, null, null, null);
+        return new UserRequestUpdate("erroe", "er", null, null, null, null);
     }
 }

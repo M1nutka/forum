@@ -7,22 +7,22 @@ public class JwtRequestFixture {
 
         public static JwtRequest defultJwtRequest() {
                 return new JwtRequest(
-                        "ogurchikRick",
-                        "qwerty"
+                        "test_create_username_1",
+                        "test_create_password_1"
                 );
         }
 
         public static JwtRequest defultJwtRequest2() {
                 return new JwtRequest(
-                        "mortyyy",
-                        "qwerty"
+                        "test_create_username_2",
+                        "test_create_password_2"
                 );
         }
 
         public static JwtRequest PasswordIncorrectJwtRequest() {
                 return new JwtRequest(
-                        "ogurchikRick",
-                        "123456"
+                        "test_create_username_1",
+                        "test_uncorrect_password"
                 );
         }
 }

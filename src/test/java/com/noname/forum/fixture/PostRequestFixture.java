@@ -6,22 +6,22 @@ public class PostRequestFixture {
     
     public static PostRequest defaultPost(){
         return new  PostRequest(
-            "My first post!",
-            "Tu tu ru"
+            "test_req_title_1",
+            "test_req_description_1"
         );
     }
 
     public static PostRequest defaultPost2(){
         return new  PostRequest(
-            "My second post!",
-            "Lorem orem impale"
+            "test_req_title_2",
+            "test_req_decription_2"
         );
     }
 
     public static PostRequest incorrectPost(){
         return new  PostRequest(
             null,
-            "Tu"
+            "er"
         );
     }
 

@@ -10,13 +10,13 @@ public class UserResponseFixture {
     
     public static UserSummeryResponse defaultUser(){
         UserSummeryResponse user = new UserSummeryResponse(
-            1L,
-            "NiAl",
-            "Nill",
-            "Amstrong",
-            LocalDate.of(1934,12,12),
+            null,
+            "test_username_1",
+            "test_name_1",
+            "test_lastname_1",
+            LocalDate.of(2000, 1, 1),
             true,
-            "I am Nill Amstrong",
+            "test_description_1",
             UserRoleFixture.usersRoles()
         );
         
@@ -25,29 +25,29 @@ public class UserResponseFixture {
 
     public static UserSummeryResponse defaultUser2(){
         UserSummeryResponse user = new UserSummeryResponse(
-            3L,
-            "ogurchikRick",
-            "Rick",
-            "Sanches",
-            LocalDate.of(1988, 12, 21),
+            null,
+            "test_username_2",
+            "test_name_2",
+            "test_lastname_2",
+            LocalDate.of(2000, 2, 2),
             true,
-            "I am Ogurchik Rick",
+            "test_description_2",
             UserRoleFixture.usersRoles()
         );
         
         return user;
     }
 
-    public static UserSummeryResponse defaultAdmin(){
+    public static UserSummeryResponse createdUser3(){
         UserSummeryResponse user = new UserSummeryResponse(
-            2L,
-            "admin",
-            "Hatoshi",
-            "Nakimura",
-            LocalDate.of(1970,12,12),
+            null,
+            "test_create_username_1",
+            "test_create_name_1",
+            "test_create_lastname_1",
+            LocalDate.of(2000, 1, 1),
             true,
-            "I am Hatoshi",
-            UserRoleFixture.adminRoles()
+            "test_create_description_1",
+            UserRoleFixture.usersRoles()
         );
         
         return user;
