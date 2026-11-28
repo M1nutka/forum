@@ -70,6 +70,7 @@ public class JwtProvider {
         return  validateToken(refreshToken, jwtRefreshSecret);
     }
 
+    // TODO: update exception
     private boolean validateToken(@NonNull String token, @NonNull SecretKey secret){
         try {
             Jwts.parser()

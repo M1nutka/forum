@@ -66,11 +66,7 @@ public class UserRepository {
                 WHERE u.username = ?
                 """;
 
-    private static final String SELECT_USERNAME_CREDITAILS = """
-                SELECT u.id, u.username, u.password
-                FROM users u
-                WHERE u.username = ?
-                """;
+    private static final String SELECT_USERNAME_CREDITAILS = "SELECT u.id, u.username, u.password FROM users u WHERE u.username = ?";
 
     private static final String SELECT_ROLE_USER = """
                 SELECT r.role
@@ -79,16 +75,19 @@ public class UserRepository {
                 WHERE ur.user_id = ?
                 """;
 
+    private static final String SELECT_ROLE = "SELECT id FROM roles WHERE role = ?";
+
+    private static final String SELECT_ROLE_ID = "SELECT id, role FROM roles WHERE role IN (:names)";
+
+    private static final String SELECT_EXISTS = "SELECT EXISTS(SELECT 1 FROM users WHERE id = ?)";
+
     private static final String INSERT_USER = """
                 INSERT INTO users(username, email, name, lastname, born_is, phone, password, is_active, description)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 RETURNING id
                 """;
 
-    private static final String INSERT_USER_ROLE = """
-                INSERT INTO userroles (user_id, role_id)
-                VALUES (?, ?)
-                """;
+    private static final String INSERT_USER_ROLE = "INSERT INTO userroles (user_id, role_id) VALUES (?, ?) ON CONFLICT (user_id, role_id) DO NOTHING";
 
     private static final String UPDATE = """
                 UPDATE users
@@ -96,16 +95,13 @@ public class UserRepository {
                 WHERE id = ?
                 """;
 
-    private static final String DELETE = """
-                DELETE FROM users
-                WHERE id = ?
-                """;
+    private static final String DELETE = "DELETE FROM users WHERE id = ?";
 
-    private static final String DELETE_ALL = "DELETE FROM users";
-    private static final String DELETE_ALL_USERROLES = "DELETE FROM userroles";
-    private static final String DELETE_ALL_POSTS = "DELETE FROM posts";
+    private static final String DELETE_USER_ROLE = "DELETE FROM userroles WHERE user_id = ? AND role_id = ?";
 
-    private static final String SELECT_ROLE_ID = "SELECT id, role FROM roles WHERE role IN (:names)";
+    private static final String DELETE_ALL = "DELETE FROM users WHERE username LIKE 'test_%'";
+    private static final String DELETE_ALL_USERROLES = "DELETE FROM userroles WHERE user_id IN (SELECT id FROM users WHERE username LIKE 'test_%')";
+
      
     public List<User> findAll(){
         return jdbcTemplate.query(SELECT_ALL, userListExtractor);
@@ -185,7 +181,6 @@ public class UserRepository {
 
     public void deleteAll(){
         jdbcTemplate.update(DELETE_ALL_USERROLES);
-        jdbcTemplate.update(DELETE_ALL_POSTS);
         jdbcTemplate.update(DELETE_ALL);
     }
 
@@ -193,5 +188,48 @@ public class UserRepository {
         MapSqlParameterSource params = new MapSqlParameterSource("names", rolesName);
         return namedParameterJdbcTemplate.query(SELECT_ROLE_ID, params, roleMapExtractor);
     }
+
+    public void assignAdmin(Long userId) {
+        jdbcTemplate.update(
+            INSERT_USER_ROLE,
+            userId, 
+            roleId(UserRole.ADMIN)
+        );
+    }
+
+    public void assignEditor(Long userId){
+        jdbcTemplate.update(
+            INSERT_USER_ROLE,
+            userId, 
+            roleId(UserRole.EDITOR)
+        );
+    }
+
+    public void dismissEditor(Long userId) {
+        jdbcTemplate.update(
+            DELETE_USER_ROLE,
+            userId, 
+            roleId(UserRole.EDITOR)
+        );
+    }
+
+    private Long roleId(UserRole userRole){
+        Long assignRoleId = jdbcTemplate.queryForObject(
+            SELECT_ROLE, 
+            Long.class, 
+            userRole.name() 
+        );
+
+        return assignRoleId;
+    }
+
+    public boolean existsId(Long userId){
+        return jdbcTemplate.queryForObject(
+            SELECT_EXISTS, 
+            Boolean.class, 
+            userId
+        );
+    }
+
 }
 

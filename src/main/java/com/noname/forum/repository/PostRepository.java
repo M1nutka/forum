@@ -27,28 +27,16 @@ public class PostRepository {
                 JOIN users u ON p.user_id = u.id
                 """;
 
-    private static final String CREATE = """
-                INSERT INTO posts (title, description, user_id)
-                VALUES (?, ?, ?)
-                RETURNING id
-                """;
+    private static final String CREATE = "INSERT INTO posts (title, description, user_id) VALUES (?, ?, ?) RETURNING id ";
 
-    private static final String IS_AUTHOR = """
-                SELECT user_id
-                FROM posts
-                WHERE id = ?
-                """;
+    private static final String IS_AUTHOR = "SELECT user_id FROM posts WHERE id = ? ";
 
-    private static final String UPDATE = """
-                UPDATE posts
-                SET title = ?, description = ?
-                WHERE id = ?
-                """;
+    private static final String UPDATE = "UPDATE posts SET title = ?, description = ? WHERE id = ?";
 
-    private static final String DELETE = """
-                DELETE FROM posts
-                WHERE id = ?
-                """;
+    private static final String DELETE = "DELETE FROM posts WHERE id = ? ";
+
+    private static final String DELETE_ALL_POSTS = "DELETE FROM posts WHERE title LIKE 'test_%'";
+
 
     public List<Post> findAllPosts(){
         List<Post> posts = jdbcTemplate.query(SELECT_ALL, postRowMapper);
@@ -92,5 +80,9 @@ public class PostRepository {
 
     public void deletePost(Post post) {
         jdbcTemplate.update(DELETE, post.getId());
+    }
+
+    public void deleteAll(){
+        jdbcTemplate.update(DELETE_ALL_POSTS);
     }
 }

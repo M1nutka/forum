@@ -1,5 +1,6 @@
 package com.noname.forum.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.noname.forum.dto.post.PostRequest;
 import com.noname.forum.dto.post.PostResponse;
+import com.noname.forum.dto.user.UserSummeryResponse;
 import com.noname.forum.entity.Post;
 import com.noname.forum.entity.User;
 import com.noname.forum.exception.PostNotFoundException;
@@ -20,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 @Service 
 @RequiredArgsConstructor 
 public class PostService {
+    private final UserService userService;
     private final PostRepository postRepository;
 
     public List<PostResponse> getAll(){
@@ -44,9 +47,13 @@ public class PostService {
         Post postCreate = new Post();
         postCreate.setTitle(request.title());
         postCreate.setDescription(request.description());
+        postCreate.setCreatedAt(LocalDateTime.now());
         
+        UserSummeryResponse authorResponse = userService.getUserSummary(authorId);
+
         User author = new User();
         author.setId(authorId);
+        author.setUsername(authorResponse.username());
 
         postCreate.setAuthor(author);
         return PostResponse.from(postRepository.createPost(postCreate));
