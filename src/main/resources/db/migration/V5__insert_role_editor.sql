@@ -1,0 +1,2 @@
+INSERT INTO roles (role) VALUES ('EDITOR')
+ON CONFLICT (role) DO NOTHING;
