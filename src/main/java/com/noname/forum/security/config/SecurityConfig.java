@@ -2,6 +2,7 @@ package com.noname.forum.security.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -14,6 +15,7 @@ import com.noname.forum.security.filter.JwtFilter;
 
 @Configuration 
 @EnableWebSecurity 
+@EnableMethodSecurity
 
 public class SecurityConfig {
  
@@ -39,6 +41,9 @@ public class SecurityConfig {
                     "/api/auth/register",
                     "/api/auth/refresh")
                 .permitAll()
+                .requestMatchers(
+                    "/admin/users/*")
+                .hasRole("ADMIN")
                 .anyRequest().authenticated()
         )
         .addFilterAfter(jwtFilter, UsernamePasswordAuthenticationFilter.class);
