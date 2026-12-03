@@ -50,24 +50,24 @@ public class UserServiceIT extends AbstractPostgresIT{
 
         List<UserSummeryResponse> users = userService.getAll();
         assertNotNull(users);
-        assertEquals(2, users.size());
-        assertEquals(userResponse1.id(), users.get(0).id());
-        assertEquals(userRequestCreate1.username(), users.get(0).username());
-        assertEquals(userRequestCreate1.name(), users.get(0).name());
-        assertEquals(userRequestCreate1.lastname(), users.get(0).lastname());
-        assertEquals(userRequestCreate1.bornIs(), users.get(0).bornIs());
-        assertTrue(users.get(0).isActive());
-        assertEquals(userRequestCreate1.description(), users.get(0).description());
-        assertEquals(UserRoleFixture.usersRoles(), users.get(0).userRole());
-       
-        assertEquals(userResponse2.id(), users.get(1).id());
-        assertEquals(userRequestCreate2.username(), users.get(1).username());
-        assertEquals(userRequestCreate2.name(), users.get(1).name());
-        assertEquals(userRequestCreate2.lastname(), users.get(1).lastname());
-        assertEquals(userRequestCreate2.bornIs(), users.get(1).bornIs());
+        assertEquals(3, users.size());
+        assertEquals(userResponse1.id(), users.get(1).id());
+        assertEquals(userRequestCreate1.username(), users.get(1).username());
+        assertEquals(userRequestCreate1.name(), users.get(1).name());
+        assertEquals(userRequestCreate1.lastname(), users.get(1).lastname());
+        assertEquals(userRequestCreate1.bornIs(), users.get(1).bornIs());
         assertTrue(users.get(1).isActive());
-        assertEquals(userRequestCreate2.description(), users.get(1).description());
+        assertEquals(userRequestCreate1.description(), users.get(1).description());
         assertEquals(UserRoleFixture.usersRoles(), users.get(1).userRole());
+       
+        assertEquals(userResponse2.id(), users.get(2).id());
+        assertEquals(userRequestCreate2.username(), users.get(2).username());
+        assertEquals(userRequestCreate2.name(), users.get(2).name());
+        assertEquals(userRequestCreate2.lastname(), users.get(2).lastname());
+        assertEquals(userRequestCreate2.bornIs(), users.get(2).bornIs());
+        assertTrue(users.get(2).isActive());
+        assertEquals(userRequestCreate2.description(), users.get(2).description());
+        assertEquals(UserRoleFixture.usersRoles(), users.get(2).userRole());
     }
 
     @Test 

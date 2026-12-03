@@ -18,8 +18,16 @@ public final class UserRoleFixture {
         return EnumSet.of(UserRole.ADMIN);
     }
 
-    public static Set<UserRole> allRoles(){
+    public static Set<UserRole> adminUserRoles(){
         return EnumSet.of(UserRole.USER, UserRole.ADMIN);
+    }
+
+    public static Set<UserRole> userEditorRoles(){
+        return EnumSet.of(UserRole.USER, UserRole.EDITOR);
+    }
+
+    public static Set<UserRole> allRoles(){
+        return EnumSet.of(UserRole.USER, UserRole.ADMIN, UserRole.EDITOR);
     }
 
     public static Set<UserRole> roles (UserRole... roles){
