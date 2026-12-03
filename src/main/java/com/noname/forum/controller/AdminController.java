@@ -53,7 +53,7 @@ public class AdminController implements AdminApi{
     }
 
     @Override
-    @PostMapping("/dismissEdito/{userId}r")
+    @PostMapping("/dismissEditor/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserSummeryResponse> dismissEditor(@PathVariable Long userId) {
         return ResponseEntity.status(HttpStatus.OK).body(adminService.dismissEditor(userId));
